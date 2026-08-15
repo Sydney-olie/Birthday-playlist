@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Share a Song ❤️</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #080808;
+            color: #333;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: white;
+            line-height: 1.6;
+        }
+
+        .music-card {
+            background: rgb(128, 104, 104);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .music-card h2 {
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #888;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #222;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .playlist h2 {
+            margin-bottom: 15px;
+        }
+
+        .song {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, 0.06);
+        }
+
+        .song h3 {
+            margin-bottom: 5px;
+        }
+
+        .artist {
+            color: #777;
+            margin-bottom: 12px;
+        }
+
+        .message {
+            background: #fff7fb;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .listen-btn {
+            display: inline-block;
+            text-decoration: none;
+            background: #eee;
+            color: #222;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #888;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <h1>🎵 Share a Song</h1>
+
+            <p>
+                Found a song you really like?
+                Add it here and leave a little message with it. ❤️
+            </p>
+        </div>
+
+
+        <!-- ADD SONG FORM -->
+        <div class="music-card">
+
+            <h2>Add a song 💿</h2>
+
+            <form id="songForm">
+
+                <div class="form-group">
+                    <label for="songTitle">Song Title</label>
+
+                    <input
+                        type="text"
+                        id="songTitle"
+                        placeholder="e.g. Adore You"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="artist">Artist</label>
+
+                    <input
+                        type="text"
+                        id="artist"
+                        placeholder="e.g. Harry Styles"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="songLink">Song Link</label>
+
+                    <input
+                        type="url"
+                        id="songLink"
+                        placeholder="Paste YouTube, Spotify, Boomplay link..."
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="message">Your Message</label>
+
+                    <textarea
+                        id="message"
+                        placeholder="Why do you like this song?..."
+                        required
+                    ></textarea>
+                </div>
+
+
+                <button type="submit" class="submit-btn">
+                    ❤️ Share Song
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- PLAYLIST -->
+        <div class="playlist">
+
+            <h2>🎶 Shared Songs</h2>
+
+            <div id="songList">
+                <div class="empty">
+                    No songs have been added yet.
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        const songForm = document.getElementById("songForm");
+        const songList = document.getElementById("songList");
+
+
+        // Get saved songs
+        let songs = JSON.parse(localStorage.getItem("sharedSongs")) || [];
+
+
+        // Display songs
+        function displaySongs() {
+
+            songList.innerHTML = "";
+
+
+            if (songs.length === 0) {
+
+                songList.innerHTML = `
+                    <div class="empty">
+                        No songs have been added yet.
+                    </div>
+                `;
+
+                return;
+            }
+
+
+            songs.forEach(function(song) {
+
+                const songElement = document.createElement("div");
+
+                songElement.classList.add("song");
+
+                songElement.innerHTML = `
+
+                    <h3>🎵 ${escapeHTML(song.title)}</h3>
+
+                    <p class="artist">
+                        ${escapeHTML(song.artist)}
+                    </p>
+
+                    <div class="message">
+                        💬 "${escapeHTML(song.message)}"
+                    </div>
+
+                    <a
+                        href="${escapeAttribute(song.link)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="listen-btn"
+                    >
+                        ▶️ Listen to Song
+                    </a>
+
+                `;
+
+                songList.appendChild(songElement);
+
+            });
+
+        }
+
+
+        // Form submission
+        songForm.addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+
+            const title =
+                document.getElementById("songTitle").value.trim();
+
+            const artist =
+                document.getElementById("artist").value.trim();
+
+            const link =
+                document.getElementById("songLink").value.trim();
+
+            const message =
+                document.getElementById("message").value.trim();
+
+
+            const newSong = {
+
+                title: title,
+
+                artist: artist,
+
+                link: link,
+
+                message: message
+
+            };
+
+
+            songs.push(newSong);
+
+
+            // Save to browser
+            localStorage.setItem(
+                "sharedSongs",
+                JSON.stringify(songs)
+            );
+
+
+            // Refresh playlist
+            displaySongs();
+
+
+            // Clear form
+            songForm.reset();
+
+
+            alert("Song added to the playlist ❤️");
+
+        });
+
+
+        // Basic protection against HTML being entered into the form
+        function escapeHTML(text) {
+
+            const div = document.createElement("div");
+
+            div.textContent = text;
+
+            return div.innerHTML;
+
+        }
+
+
+        function escapeAttribute(text) {
+
+            return text.replace(/"/g, "&quot;");
+
+        }
+
+
+        // Show songs when page loads
+        displaySongs();
+
+    </script>
+
+</body>
+</html>
